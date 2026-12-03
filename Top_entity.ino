@@ -105,8 +105,8 @@ void setup() {
   // Impostazioni orario per l'Italia (GMT+1 e 1 ora di ora legale) per i timer (time.h)
   // Set NTP config time
   //configTime(3600, 3600, "pool.ntp.org");
-  configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org"); //adatta l'ora al fuso orario dell'Europa Centrale tenendo conto anche del cambio dell'ora
-
+  //configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org"); //adatta l'ora al fuso orario dell'Europa Centrale tenendo conto anche del cambio dell'ora
+  configTime(3600, 3600, "it.pool.ntp.org");
   timerSensori.attach(1800, []() {//Imposta il timer per i dati ogni 30 minuti (1800 secondi)
     end_readsensors = true;
   });  
