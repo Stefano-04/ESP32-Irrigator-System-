@@ -38,7 +38,7 @@ bool watering_reset=false;    //not watering any pump
 unsigned long wateringEnd = 0; 
 unsigned long lastBotCheck = 0;  // Tempo dell'ultimo controllo Telegram
 //bool pumpPower = false;          //pump is not powered
-bool internet_down = false;      //internet is not down
+//bool internet_down = false;      //internet is not down
 
 bool end_readsensors = false;
 
@@ -58,6 +58,19 @@ AirSensor sensor_dht(4, DHT11); //Pin per sensore dht pin 13 P13
 
 const int RELAY_1=27;  //Pin per RELAY_1 P16
 const int RELAY_2=14;  //Pin per RELAY_2 P17
+
+const char* MotivoReset() { //diversi motivi del reset avvenuto
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON:  return "Accensione";
+    case ESP_RST_SW:       return "Riavvio software";
+    case ESP_RST_PANIC:    return "Crash (panic)";
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT:      return "Watchdog";
+    case ESP_RST_BROWNOUT: return "Brownout (alimentazione)";
+    default:               return "Altro";
+  }
+}
 
 void setup() {
   //Establish a serial communication
@@ -88,12 +101,11 @@ void setup() {
   //Establish a Wifi connection: ConnectToWifi()
   ConnectToWifi();
 
+  bot.sendMessage(GROUP_ID, String("🔄 Boot. Motivo: ") + MotivoReset(), "");// stampa motivo del reset
   // Impostazioni orario per l'Italia (GMT+1 e 1 ora di ora legale) per i timer (time.h)
   // Set NTP config time
-  const long gmtOffset_sec = 3600; 
-  const int daylightOffset_sec = 3600; 
-  configTime(gmtOffset_sec, daylightOffset_sec, "pool.ntp.org");
-
+  //configTime(3600, 3600, "pool.ntp.org");
+  configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org"); //adatta l'ora al fuso orario dell'Europa Centrale tenendo conto anche del cambio dell'ora
 
   timerSensori.attach(1800, []() {//Imposta il timer per i dati ogni 30 minuti (1800 secondi)
     end_readsensors = true;
@@ -123,9 +135,9 @@ void loop() {
   if (WiFi.status() != WL_CONNECTED) {
     AutoReconnect();
   }
-  CheckAndSendDailyEmail();
-
-  CalcolaVentoOgniMinuto();//ogni 60sec contiamo il numero di impulsi del sensore hall per stimare la velocità del vento.
+  else{
+    CheckAndSendDailyEmail();
+    CalcolaVentoOgniMinuto();//ogni 60sec contiamo il numero di impulsi del sensore hall per stimare la velocità del vento.
 
   if (end_readsensors == true) { //quando scatta il timer dei 30 minuti leggo i sensori e invio i dati a ThingSpeak
     InviaDatiThingSpeak(); // Chiamiamo la nuova funzione!
@@ -137,4 +149,6 @@ void loop() {
     HandleNewMessages();
     lastBotCheck = millis();
   }
+  }
+
 }

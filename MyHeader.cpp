@@ -66,10 +66,12 @@ void AutoReconnect() {
 
   // Riprova solo una volta ogni 10 secondi per non sovraccaricare il processore
   if (millis() - ultimoTentativo > 10000) {
+    WiFi.disconnect();
+    delay(100);
     //Serial.println("Tentativo di riconnessione WiFi...");
     WiFi.begin(SSID, PASSWORD);
     ultimoTentativo = millis();
-  }
+  } 
 }
 
 void StartWatering(int num_pompa, int seconds) {
@@ -164,6 +166,7 @@ void GetSoilMoistureSensorMeasurements(SoilSensor sensor) {
 
 void GetAirTempHumiSensorMeasurements() {
   digitalWrite(VCC_RAIN_SENSOR, HIGH);
+  delay(50); //diamo il tempo all'alimentazione di salire e assestarsi
   float air_temperature=sensor_dht.leggiTemp();
   //DEBUG Serial.println(temp);
   float air_humidity=sensor_dht.leggiHumi();
@@ -172,7 +175,7 @@ void GetAirTempHumiSensorMeasurements() {
   //Anemometer
   //sviluppato nella funzione void CalcolaVentoOgniMinuto()
 
-  int lettura_RAIN_SENSOR=analogRead(RAIN_SENSOR); //0-14095
+  int lettura_RAIN_SENSOR=analogRead(RAIN_SENSOR); //0-4095
 
   int percentuale_pioggia = map(lettura_RAIN_SENSOR, 4095, 0, 0, 100); //100=asciutto, 0=pioggia forte
     if (percentuale_pioggia<0){
@@ -279,6 +282,7 @@ void SendEmail(){
       "<li><b>Temperatura massima:</b> %.1f &deg;C</li>"
       "<li><b>Temperatura minima:</b> %.1f &deg;C</li>"
       "<li><b>Misure effettuate: </b> %d </li>"
+      "<p><a href='https://api.thingspeak.com/channels/3422785/feeds.csv?days=1&amp;timezone=Europe%%2FRome'>Log completo del giorno (CSV)</a></p>"
       "</ul>"
       "</body></html>", 
     temperature_avg, humidity_avg, air_temperature_max, air_temperature_min, j);
@@ -294,7 +298,7 @@ void SendEmail(){
     } else {
     //   Serial.println("Email inviata con successo!");
     }
-    smtp.send(msg);
+    //smtp.send(msg);
 
     j=0; //resetto il numero delle misure giornaliere
     //resetto i valori delle temperature massima e minima giornaliere
@@ -316,15 +320,18 @@ void CheckAndSendDailyEmail() {
     return;
   }
 
+  if (timeinfo.tm_hour == 4 && timeinfo.tm_min == 0 && millis() > 600000 && !watering_pump1 && !watering_pump2) { 
+    //se sono le 4, sono passati almeno 10 minuti dall'ultimo riavvio e le pompe sono spente fai il restart del bot
+    ESP.restart();
+    //Così il riavvio avviene sempre tra una mail e l'altra e non si perdono mai i dati della giornata.
+  }
   // Variabile statica: ricorda l'ultimo giorno in cui ha mandato la mail
   static int lastDaySent = -1;
 
-  // Se sono le 21, i minuti sono 0 (o poco più), e non abbiamo ancora inviato oggi:
-  if (timeinfo.tm_hour == 23 && timeinfo.tm_min == 59 && timeinfo.tm_mday != lastDaySent) {
-    
-    //Serial.println("Sono le 21:00! Invio il resoconto giornaliero...");
-    
-    SendEmail(); // Chiama la tua funzione
+  // Se sono le 23:59:
+  if (timeinfo.tm_hour == 23 && timeinfo.tm_min == 59 && timeinfo.tm_mday != lastDaySent) { 
+    //Invio il resoconto giornaliero...");
+    SendEmail(); // Chiama la tua funzione per mandare la mail
     
     // Aggiorna il giorno, così non rimanda la mail 100 volte in questo minuto
     lastDaySent = timeinfo.tm_mday; 
