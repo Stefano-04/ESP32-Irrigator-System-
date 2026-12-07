@@ -14,7 +14,6 @@
 #define MY_AUTHOR_APP_PASS "password"
 #define MY_AUTHOR_NAME "sender"
 
-// ThingsSpeak API and Server Name
-const char* MY_ThingSpeak_serverName = "servename";
-const char* MY_ThingSpeak_apiKey = "API";
- 
+// ThingsSpeak APIs
+const char* MY_ThingSpeak_apiKey_data = "API_data";
+const char* MY_ThingSpeak_apiKey_system = "API_system";
