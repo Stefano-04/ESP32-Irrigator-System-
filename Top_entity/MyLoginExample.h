@@ -15,5 +15,5 @@
 #define MY_AUTHOR_NAME "sender"
 
 // ThingsSpeak APIs
-const char* MY_ThingSpeak_apiKey_data = "API_data";
-const char* MY_ThingSpeak_apiKey_system = "API_system";
+#define MY_ThingSpeak_apiKey_data  "API_data";
+#define MY_ThingSpeak_apiKey_system "API_system";

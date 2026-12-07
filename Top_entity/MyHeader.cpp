@@ -234,6 +234,7 @@ void InviaDatiThingSpeak(){
       const float RAPPORTO_PARTITORE = 5.7;  // (R1+R2)/R2: da rivedere
       //float battery_voltage = analogReadMilliVolts(VCC_BATT) / 1000.0 * RAPPORTO_PARTITORE;
       float battery_voltage=5.00;
+      bot.sendMessage(GROUP_ID, "Sto mandando i dati su Thingspeak", "");
       char httpRequestData[256];
 
       //INVIO AL CANALE DEI DATI METEO

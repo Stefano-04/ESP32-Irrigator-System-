@@ -16,9 +16,6 @@ const char* PASSWORD = MY_PASSWORD1;
 const char* BOT_TOKEN = BOT_TOKEN_IRRIGATOR;
 const char* CHAT_ID = CHAT_ID_BOT_IRRIGATOR;
 const char* GROUP_ID=GROUP_ID_IRRIGATOR;
-const char* AUTHOR_EMAIL=MY_AUTHOR_EMAIL;
-const char* AUTHOR_APP_PASS=MY_AUTHOR_APP_PASS;
-const char* AUTHOR_NAME=MY_AUTHOR_NAME;
 
 WiFiClientSecure client;    //define the client for the Wifi Connection                
 UniversalTelegramBot bot(BOT_TOKEN, client);  //define the bot
@@ -84,7 +81,7 @@ void setup() {
 
   //SSL Certificate for Telegram
   client.setInsecure();
-  client.setHandshakeTimeout(60000);  // 60 secondi di timeout per aspettare il server di Telegram (in caso di connessione lenta)
+  client.setHandshakeTimeout(10);  // 10 secondi di timeout per aspettare il server di Telegram (in caso di connessione lenta)
 
   //Establish a Wifi connection: ConnectToWifi()
   ConnectToWifi();
@@ -113,6 +110,8 @@ void setup() {
   //Inizializzazioni GPIO
   digitalWrite(RELAY_1, LOW);  //alimentazione pompa spenta (low->pompa spenta)
   digitalWrite(RELAY_2, LOW);  //alimentazione pompa spenta (low->pompa spenta)
+
+  end_readsensors = true;// primo invio subito dopo l'avvio
 }
 
 void loop() {
@@ -126,19 +125,19 @@ void loop() {
   else{
     //CheckAndSendDailyEmail();
     CalcolaVentoOgniMinuto();//ogni 60sec contiamo il numero di impulsi del sensore hall per stimare la velocità del vento.
-  if (end_readsensors == true) { //quando scatta il timer dei 30 minuti leggo i sensori e invio i dati a ThingSpeak
-    InviaDatiThingSpeak(); // Chiamiamo la nuova funzione!
-    end_readsensors = false; // Riazzera l'allarme
-  }
-  if (end_irrigation) {
-    end_irrigation = false;
-    StopWatering();
-  }
-  //Control new messages from Telegram HandleNewMessages() every 3 seconds
-  //Read incoming messages (one at a time) and do a switch case construct, calling the appropraite functions)
-  if (millis() - lastBotCheck > 3000) {
-    HandleNewMessages();
-    lastBotCheck = millis();
-  }
+    if (end_readsensors) { //quando scatta il timer dei 30 minuti leggo i sensori e invio i dati a ThingSpeak
+      end_readsensors = false;   // prima azzero...
+      InviaDatiThingSpeak();     // ...poi invio
+    }
+    if (end_irrigation) {
+      end_irrigation = false;
+      StopWatering();
+    }
+    //Control new messages from Telegram HandleNewMessages() every 3 seconds
+    //Read incoming messages (one at a time) and do a switch case construct, calling the appropraite functions)
+    if (millis() - lastBotCheck > 3000) {
+      HandleNewMessages();
+      lastBotCheck = millis();
+    }
   }
 }

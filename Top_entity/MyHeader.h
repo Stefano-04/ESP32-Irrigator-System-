@@ -24,9 +24,6 @@ extern const char* SSID;
 extern const char* PASSWORD;
 extern const char* CHAT_ID;
 extern const char* GROUP_ID;
-extern const char* AUTHOR_EMAIL;
-extern const char* AUTHOR_APP_PASS;
-extern const char* AUTHOR_NAME;
 
 extern const char* ThingSpeak_serverName;
 extern const char* ThingSpeak_apiKey_data;
