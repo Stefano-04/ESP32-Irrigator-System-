@@ -1,4 +1,6 @@
 //  To set Yours modify fields with your own keys, passwords etc...
+#ifndef MYLOGIN_H
+#define MYLOGIN_H
 
 #define MY_SSID1 "NOME_WIFI1"
 #define  MY_PASSWORD1  "PASSWORD_WIFI1"
@@ -17,3 +19,5 @@
 // ThingsSpeak APIs
 #define MY_ThingSpeak_apiKey_data  "API_data";
 #define MY_ThingSpeak_apiKey_system "API_system";
+
+#endif
