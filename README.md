@@ -4,20 +4,20 @@ Controllo remoto dell’irrigazione e lettura sensori tramite chat Telegram
 
 Partenza (Getting started)
 - Scaricare git sul proprio PC
-- Aprire terminale CMD e digitare <git clone https://github.com/Stefano-04/ESP32-Irrigator-System-.git>
-- digitare <cd ./ESP32-Irrigator-System-> per posizionarsi nella cartella del progetto e visualizzare i file
+- Aprire terminale CMD e digitare <git clone https://github.com/Stefano-04/ESP32-Irrigator-System-.git
+- digitare <cd ./ESP32-Irrigator-System- per posizionarsi nella cartella del progetto e visualizzare i file
 
 Per scaricare la nuova versione
-- Quando si vuole scaricare l'ultima versione: digitare <cd ./ESP32-Irrigator-System-> per posizionarsi nella cartella del progetto.
+- Quando si vuole scaricare l'ultima versione: digitare <cd ./ESP32-Irrigator-System- per posizionarsi nella cartella del progetto.
 - Poi  <git fetch origin 
 - e infine <git reset --hard origin/main> per fare l'update della versione.
 - Avrete ora nella cartella del progetto l'ultima versione! Enjoy!
 
 Per caricare la nuova versione su git:
 - Digitare <cd ./ESP32-Irrigator-System-> per posizionarsi nella cartella del progetto.
-- Poi <git add.>
-- Poi <git commit -m "Commento">
-- Poi <git push>
+- Poi <git add.
+- Poi <git commit -m "Commento"
+- Poi <git push
 
 📌 Descrizione
 
