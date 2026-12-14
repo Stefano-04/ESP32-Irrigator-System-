@@ -86,7 +86,7 @@ void setup() {
   //Establish a Wifi connection: ConnectToWifi()
   ConnectToWifi();
 
-  bot.sendMessage(GROUP_ID, String("🔄 Boot. Motivo: ") + MotivoReset(), ""); // stampa motivo del reset
+  bot.sendMessage(CHAT_ID, String("🔄 Boot. Motivo: ") + MotivoReset(), ""); // stampa motivo del reset
   
   // Impostazioni orario per l'Italia (GMT+1 e 1 ora di ora legale) per i timer (time.h)
   // Set NTP config time

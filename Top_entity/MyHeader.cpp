@@ -37,8 +37,8 @@ void ConnectToWifi() {
   }
   if (WiFi.status() == WL_CONNECTED) {
     //Serial.println("\n✅ WiFi connected");
-    bot.sendMessage(GROUP_ID, "✅ WiFi connected", "");
-    bot.sendMessage(GROUP_ID, Startup_Menu_Telegram, "");
+    bot.sendMessage(CHAT_ID, "✅ WiFi connected", "");
+    bot.sendMessage(CHAT_ID, Startup_Menu_Telegram, "");
   } else {
     //Serial.println("\n❌ Connessione fallita");
   }
@@ -97,13 +97,14 @@ void HandleNewMessages() {
       const char* c_text = bot.messages[i].text.c_str();
       String from_id = String(bot.messages[i].chat_id);
 
-      if (from_id != GROUP_ID) {
+      if (from_id != GROUP_ID || from_id != CHAT_ID) {
         bot.sendMessage(from_id, "Utente non autorizzato.", "");
         continue;
       }
 
       if (strcmp(c_text, "/menu@stazione_meteo2_bot") == 0) {
         bot.sendMessage(GROUP_ID, Startup_Menu_Telegram, "");
+        bot.sendMessage(CHAT_ID, Startup_Menu_Telegram, "");
       } 
       else if (strncmp(c_text, "/water", 6) == 0) {
         int durata = 10; 
@@ -115,6 +116,7 @@ void HandleNewMessages() {
         char msgBuffer[50];
         snprintf(msgBuffer, sizeof(msgBuffer), "Pompa n. %d accesa per %d secondi.", num_pompa, durata);
         bot.sendMessage(GROUP_ID, msgBuffer, "");
+        bot.sendMessage(CHAT_ID, msgBuffer, "");
       } 
       else if (strcmp(c_text, "/realtime_soil@stazione_meteo2_bot") == 0) {
         // Avviamo la lettura
@@ -133,6 +135,7 @@ void HandleNewMessages() {
       }
       else{
         bot.sendMessage(GROUP_ID, "Comando non trovato", "");
+        bot.sendMessage(CHAT_ID, "Comando non trovato", "");
       }
     }
     numNewMessages = bot.getUpdates(bot.last_message_received + 1);
@@ -146,6 +149,7 @@ void GetSoilMoistureSensorMeasurements(SoilSensor sensor) {
   // 2. Usa snprintf per formattare la stringa e salvarla nel buffer
   snprintf(message, sizeof(message), "📊 %s: %d%%", sensor.getNome(), sensor.getPercentuale());
   bot.sendMessage(GROUP_ID, message, "");
+  bot.sendMessage(CHAT_ID, message, "");
 }
 
 void GetAirTempHumiSensorMeasurements() {
@@ -195,12 +199,13 @@ void GetAirTempHumiSensorMeasurements() {
            str);
   }
   bot.sendMessage(GROUP_ID, message, "");
+  bot.sendMessage(CHAT_ID, message, "");
   digitalWrite(VCC_RAIN_SENSOR, LOW);
 }
 
 void StopAndReset() {  //Interrupt what ESP32 is doing and return in "IDLE" state: red button
   bot.sendMessage(GROUP_ID, "🚨 RESET DI EMERGENZA AVVIATO...", "");
-
+  bot.sendMessage(CHAT_ID, "🚨 RESET DI EMERGENZA AVVIATO...", "");
   digitalWrite(RELAY_1, LOW);  // Spegne subito la pompa 1
   digitalWrite(RELAY_2, LOW);  // Spegne subito la pompa 2
   watering_pump1 = false;         // Reset flag irrigazione pompa 1
@@ -219,7 +224,7 @@ void StopAndReset() {  //Interrupt what ESP32 is doing and return in "IDLE" stat
   }
   lastBotCheck = millis();  // Evita un controllo immediato
   bot.sendMessage(GROUP_ID, "🚨 Sistema resettato. Pompa spenta e comandi pendenti cancellati.", "");
-
+  bot.sendMessage(CHAT_ID, "🚨 Sistema resettato. Pompa spenta e comandi pendenti cancellati.", "");
   // OPZIONALE: Se vuoi un vero "ripartire da zero" fisico
   // Serial.println("Riavvio fisico dell'ESP32...");
   // ESP.restart();
@@ -234,7 +239,7 @@ void InviaDatiThingSpeak(){
       const float RAPPORTO_PARTITORE = 5.7;  // (R1+R2)/R2: da rivedere
       //float battery_voltage = analogReadMilliVolts(VCC_BATT) / 1000.0 * RAPPORTO_PARTITORE;
       float battery_voltage=5.00;
-      bot.sendMessage(GROUP_ID, "Sto mandando i dati su Thingspeak", "");
+      bot.sendMessage(CHAT_ID, "Sto mandando i dati su Thingspeak", "");
       char httpRequestData[256];
 
       //INVIO AL CANALE DEI DATI METEO
