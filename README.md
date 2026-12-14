@@ -9,7 +9,7 @@ Partenza (Getting started)
 
 Per scaricare la nuova versione
 - Quando si vuole scaricare l'ultima versione: digitare <cd ./ESP32-Irrigator-System-> per posizionarsi nella cartella del progetto.
-- Poi <git fetch origin>
+- Poi  <git fetch origin >
 - e infine <git reset --hard origin/main> per fare l'update della versione.
 - Avrete ora nella cartella del progetto l'ultima versione! Enjoy!
 
