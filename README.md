@@ -11,6 +11,7 @@ Questo progetto permette di controllare tramite ESP32 e un Bot Telegram, un impi
 - misurare la velocità del vento attraverso un anemometro fai-da-te costruito con sensore a effetto hall.
 - misurare le precipitazioni atmosferiche attraverso un sensore di pioggia resistivo.
 - *Prossimamente: circuito di misura carica della batteria, sensore rilevamento acqua rimanente nel serbatoio*
+- Altro...
 
 Alimentazione
 -
